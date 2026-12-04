@@ -1,0 +1,131 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title Structure at the extreme
+    - const reveal = '../../js/vendor/reveal.js'
+    each sheet in ['reset', 'reveal', 'theme/simple']
+      link(rel="stylesheet" href=reveal+'/dist/'+sheet+'.css')
+    style.
+      :root { --r-main-color:#121426; --r-heading-color:#121426; --r-main-font-size:36px; --r-heading-font:'News Cycle','Helvetica Neue',sans-serif; }
+      .reveal figure { margin:0 }
+      .reveal section img { border:0; box-shadow:none; margin:0; object-fit:contain }
+      .reveal h2 { font-size:1.55em; margin-bottom:0.7em }
+      .reveal h1 { font-size:2.35em }
+      .pair { display:flex; gap:48px; justify-content:center; align-items:center }
+      .pair .words { max-width:500px; text-align:left }
+      .reveal .credit { font-size:0.57em; margin-top:2em; color:#586074 }
+      .reveal .accent { color:#08784b; font-weight:bold }
+      .reveal .spectrum { font-size:1.1em }
+  body
+    .reveal
+      .slides
+        section(data-background-color="#121426")
+          h1 Structure at the extreme
+          p Zilin Jiang
+          p: small Single Molecule Biodesign Center retreat
+            br
+            | Arizona State University · December 4, 2026
+          aside.notes 0–1 min. I study what a measurement at its extreme can tell us about the object that produced it. Start with a covering we can see.
+        section
+          h2 Covering the sphere with zones
+          .pair
+            img(src="img/zone.svg" width="360" alt="A spherical zone around a great circle")
+            .words
+              p A zone is a band around a great circle.
+              p Cover the whole sphere using as little total angular width as possible.
+          aside.notes 1–3 min. Think of the equator as the center of one band. Measure its width from one boundary to the other along a meridian. We can choose the widths and tilt each band independently. Overlap counts each time.
+        section
+          h2 At minimum width, the circles share two poles
+          .pair
+            img(src="img/common-poles.svg" width="320" height="305" alt="Three equally spaced meridians on a tilted globe, with their common poles marked")
+            .words
+              p Every covering has total width at least #[strong $\pi$] radians.
+              p At equality, every central great circle passes through the same two antipodal points.
+          p.credit Jiang and Polyanskii
+          aside.notes 3–5 min. Trace one solid meridian and follow its dashed half around the back. For a sharp example take three equally spaced meridians with bands of width 60 degrees. Their traces cover the equator exactly and they overlap more toward the poles. For unequal widths the traces still tile the equator at equality. Source: https://arxiv.org/abs/1703.10550
+        section
+          h2 A proof by merging zones
+          img(src="img/merge.svg" height="265" alt="Zone-merging diagram from the spherical plank proof")
+          p Below total width $\pi$, the proof either finds an uncovered point or merges several zones into one.
+          aside.notes 5–7 min. Encode a zone by a normal vector of length equal to the sine of its half-width. Choose signs to make their sum as long as possible. A short sum points to a gap. A long sum identifies zones we can enclose in a single zone of the same combined width. Repeating reduces the number of zones. Source: https://arxiv.org/abs/1703.10550
+        section
+          h2 Lines at a fixed angle
+          .pair
+            svg.icosa( width="335" height="335" viewBox="0 0 204 204" role="img" aria-label="Six green lines through opposite vertices of an icosahedron")
+              defs
+                radialGradient(id="ico-bead" cx="28%" cy="22%" r="80%")
+                  stop(stop-color="#e4faf2")
+                  stop(offset=".38" stop-color="#6dc8b0")
+                  stop(offset="1" stop-color="#17675e")
+            .words
+              p The six lines joining opposite vertices of an icosahedron all meet at the same angle.
+              p Fix an angle. Fit as many lines as possible in a given dimension.
+          aside.notes 7–9 min. Follow one green axis through the center. Each of the other five makes the same acute angle with it. The next construction illustrates a different fixed angle in much higher dimension.
+        section
+          h2 A graph records the angles
+          .pair
+            img(src="img/angle-graph.svg" width="285" height="220" alt="Path on vertices u, v and w; u and w are not adjacent")
+            .words
+              p Choose a unit vector on each line. Each pair has inner product $+\alpha$ or $-\alpha$.
+              p Draw an edge for $-\alpha$. The missing edge records $+\alpha$.
+          aside.notes 9–10 min. Read off the three pairs in the picture. Reversing a vector exchanges its incident edges and nonedges while preserving the lines. Once signs are chosen the graph determines the whole matrix of inner products. Its rank gives the dimension spanned by the vectors.
+        section
+          h2 The maximum at a fixed angle
+          p At each fixed acute angle, the maximum grows linearly with the dimension. A graph eigenvalue determines the slope.
+          p For $\cos\theta = 1/(1+2\sqrt{2})$, the maximum in all sufficiently large dimensions $d$ is
+          p $\displaystyle \left\lfloor\frac{3(d-1)}{2}\right\rfloor.$
+          p.credit Jiang, Tidor, Yao, Zhang and Zhao · #[em Annals of Mathematics], 2021
+          aside.notes 10–12 min. Roughly three lines for every two dimensions. The three comes from the smallest graph with largest eigenvalue $\sqrt{2}$, the path we just drew. Repeating this graph attains the bound. The general theorem takes $\alpha=\cos\theta$ and $\lambda=(1-\alpha)/(2\alpha)$. If the smallest graph of spectral radius $\lambda$ has $k$ vertices, the maximum is $\lfloor k(d-1)/(k-1)\rfloor$ for sufficiently large $d$. If no such graph exists, it is $d+o(d)$. The upper bound uses sublinear multiplicity of the second adjacency eigenvalue in connected graphs of bounded degree. Source: https://annals.math.princeton.edu/2021/194-3/p03
+        section
+          h2 The generic construction repeats a path
+          img(src="img/paths.svg" width="720" height="122" alt="Three disjoint copies of a three-vertex path")
+          p At this same angle, with more than 28 lines, we can orient the vectors so their graph is a union of these paths and their pieces.
+          p.credit Gossett, Jiang, Teets and Wellner
+          aside.notes 12–14 min. Build with disjoint copies, deleting vertices as needed. The theorem actually classifies every system at this angle above 28 lines, so every largest system in sufficiently high dimension has this form. The proof identifies five small forbidden patterns, then enumerates their feasible extensions using the matrix of inner products. No exceptional extension grows past 28. Source: https://arxiv.org/abs/2603.02469
+        section
+          h2 Benzene and the middle of the spectrum
+          .pair
+            img(src="img/benzene.svg" width="260" height="245" alt="The six-carbon benzene ring represented by a cycle")
+            .words
+              p Record the carbon bonds in an adjacency matrix. Its eigenvalues are
+              p.spectrum $2,\;1,\;\textcolor{#08784b}{1,\;-1},\;-1,\;-2$
+          p In the Hückel model, the middle pair gives the boundary between occupied and empty $\pi$ orbitals.
+          aside.notes 14–17 min. The graph now comes from chemistry. A matrix entry is one for a bonded pair and zero otherwise. Orbital energies are an affine function of these eigenvalues, with larger eigenvalues at lower energy. Six $\pi$ electrons fill three orbitals, two electrons apiece. Point out the last occupied and first empty level.
+        section
+          h2 One graph escapes the interval
+          .pair
+            figure
+              img(src="img/heawood.svg" width="290" height="265" alt="The fourteen-vertex Heawood graph")
+              figcaption The Heawood graph
+            .words
+              p In every connected graph with at most three neighbors per vertex, the middle eigenvalues lie in $[-1,1]$ …
+              p.accent except here. They are $\sqrt{2}$ and $-\sqrt{2}$.
+          p.credit Acharya, Jeter and Jiang
+          aside.notes 17–19 min. Order the eigenvalues and take the two central entries, or the single central entry for odd order. Benzene reaches both endpoints. If a middle eigenvalue goes past an endpoint, that one measurement identifies the entire graph. Source: https://arxiv.org/abs/2502.13139
+        section
+          h2 A maximum cut simplifies the graph
+          img(src="img/cut.svg" width="470" height="152" alt="Moving the green vertex across the dashed cut changes one crossing edge into two")
+          p Put vertices on two sides to maximize the number of crossing edges. The pictured arrangement cannot occur.
+          p Each side contains only isolated vertices and pairs.
+          aside.notes 19–21 min. Slide the green vertex to the other side in your imagination. We lose one crossing and gain two. In a maximum cut this is impossible. The pieces on either side have eigenvalues between minus one and one. Interlacing transfers this information to the middle of the full graph when the sides have different sizes. Balanced cuts require a more delicate local analysis.
+        section
+          h2 Checking the local cases in Lean
+          p In a balanced cut, moving a few vertices at a time leads to a long list of local configurations.
+          p We used Codex to help translate the case analysis into Lean. The proof checker verified the local arguments and that the cases cover all possibilities.
+          p.credit The formalization exposed several omissions that we corrected in the paper.
+          aside.notes 21–23 min. One challenge is to say exactly when two named vertices must be distinct or when extra edges are allowed. A drawing can silently suggest either. We reviewed the formal statements against the intended mathematics. The Lean project covers the local case analysis. Source: Acharya, Jeter and Jiang, appendix on Lean formalization, https://arxiv.org/abs/2502.13139
+        section(data-background-color="#121426")
+          h2 What the extreme tells us
+          p Minimum width fixes two poles.
+          p A large fixed-angle system breaks into small paths at our chosen angle.
+          p A middle eigenvalue outside $[-1,1]$ identifies one graph.
+          p: small Zilin Jiang · zilinj@asu.edu
+          aside.notes 23–24 min. Return to the three pictures. All three conclusions run backwards from a numerical constraint to the object that could have produced it. Leave the last minute open for the room.
+    script(src=reveal+'/dist/reveal.js')
+    script(src=reveal+'/plugin/notes/notes.js')
+    script(src=reveal+'/plugin/math/math.js')
+    script.
+      Reveal.initialize({ hash: true, transition: 'fade', controls: true, plugins: [RevealNotes, RevealMath.KaTeX], katex: { local: '../../js/vendor/katex' } });
+    include src/icosahedron.pug

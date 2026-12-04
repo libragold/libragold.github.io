@@ -1,0 +1,76 @@
+script.
+  (() => {
+    const svg = document.querySelector('.icosa');
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const vertices = [];
+    for (const a of [-1, 1]) {
+      for (const b of [-phi, phi]) vertices.push([0,a,b], [a,b,0], [b,0,a]);
+    }
+    function element(tag, attrs) {
+      const el = document.createElementNS(svg.namespaceURI, tag);
+      for (const [key,value] of Object.entries(attrs)) el.setAttribute(key, value);
+      svg.appendChild(el);
+      return el;
+    }
+    const faces = [], axes = [];
+    const distance = (a,b) => Math.hypot(...a.map((v,i) => v-b[i]));
+    for (let i=0; i<vertices.length; i++) {
+      for (let j=0; j<i; j++) {
+        const adjacent = (a,b) => Math.abs(distance(vertices[a],vertices[b])-2)<1e-6;
+        if (vertices[i].every((v,k) => v === -vertices[j][k])) {
+          axes.push({indices:[i,j], el:element('polyline',{stroke:'#00866e','stroke-width':2.5,fill:'none'})});
+        }
+        if (!adjacent(i,j)) continue;
+        for (let k=0; k<j; k++) {
+          if (adjacent(j,k) && adjacent(i,k)) {
+            faces.push({indices:[i,j,k], el:element('polygon',{'stroke-linejoin':'round'})});
+          }
+        }
+      }
+    }
+    const beads = vertices.map(() => element('circle',{fill:'url(#ico-bead)'}));
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function draw(time) {
+      const angle = .6 + (still ? 0 : time / 12500);
+      const points = vertices.map(([x,y,z]) => {
+        const u = x*Math.cos(angle)+z*Math.sin(angle);
+        const v = z*Math.cos(angle)-x*Math.sin(angle);
+        const depth = .94*v-.342*y;
+        const scale = 4.8/(4.8-depth);
+        return {x:102+44*u*scale, y:102+44*(.94*y+.342*v)*scale, depth, scale};
+      });
+      // Paint translucent triangular faces from back to front, with the axes inside.
+      const layers = [...faces,...axes].map(part => {
+        const pts = part.indices.map(i => points[i]);
+        const depth = pts.reduce((sum,p) => sum+p.depth,0)/pts.length;
+        part.el.setAttribute('points',pts.map(p => p.x+','+p.y).join(' '));
+        if (pts.length === 3) {
+          const light = pts.reduce((sum,p) => sum+(p.x+p.y)/6,0);
+          part.el.setAttribute('fill',light<89 ? '#c4e4e5' : '#73a9b4');
+          part.el.setAttribute('fill-opacity',depth<0 ? .07 : .12);
+          part.el.setAttribute('stroke',depth<0 ? '#b1cbd0' : '#497080');
+          part.el.setAttribute('stroke-width',depth<0 ? .7 : 1.15);
+        }
+        return {el:part.el, depth};
+      });
+      points.forEach((p,i) => {
+        const el=beads[i];
+        el.setAttribute('cx',p.x); el.setAttribute('cy',p.y);
+        el.setAttribute('r',3.2*p.scale);
+        layers.push({el,depth:p.depth+.02});
+      });
+      layers.sort((a,b)=>a.depth-b.depth).forEach(({el})=>svg.appendChild(el));
+    }
+    let frame;
+    function start() {
+      cancelAnimationFrame(frame);
+      function tick(time) {
+        draw(time);
+        if (!still && Reveal.getCurrentSlide()?.contains(svg)) frame=requestAnimationFrame(tick);
+      }
+      if (Reveal.getCurrentSlide()?.contains(svg)) frame=requestAnimationFrame(tick);
+    }
+    draw(0);
+    Reveal.on('ready',start);
+    Reveal.on('slidechanged',start);
+  })();
